@@ -1,0 +1,28 @@
+{
+  "name": "ai-cv-parser",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "node --watch --env-file-if-exists=.env server/dev.js",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client install && npm --prefix client run build",
+    "test": "node --test \"server/test/**/*.test.js\"",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongoose": "^9.13.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "mongodb-memory-server": "^12.0.0",
+    "prettier": "^3.10.3",
+    "supertest": "^7.3.2"
+  }
+}
