@@ -9,6 +9,11 @@ import Loading from '../components/Loading.jsx';
 import ProfileChecklist from '../components/ProfileChecklist.jsx';
 import VersionList from '../components/VersionList.jsx';
 
+// A brand-new profile has none of the checklist items filled in.
+function isEmpty(profile) {
+  return profileChecklist(profile).every((item) => !item.done);
+}
+
 export default function Dashboard() {
   useNoIndex();
   const { user } = useAuth();
@@ -35,6 +40,16 @@ export default function Dashboard() {
 
       <Alert>{error}</Alert>
       {loading && <Loading />}
+
+      {!loading && !error && isEmpty(profile) && (
+        <section className="card upload-nudge">
+          <h2>Start with the CV you already have</h2>
+          <p>Upload a PDF or DOCX and the AI fills in your profile for you.</p>
+          <Link className="btn btn--primary" to="/upload">
+            Upload your CV
+          </Link>
+        </section>
+      )}
 
       {!loading && !error && (
         <div className="dashboard">

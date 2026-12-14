@@ -16,7 +16,7 @@
       ]
     },
     {
-      "source": "/(login|register|dashboard|profile|account)",
+      "source": "/(login|register|dashboard|profile|account|upload)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ],

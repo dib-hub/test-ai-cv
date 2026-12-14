@@ -12,19 +12,27 @@
     "dev:client": "npm --prefix client run dev",
     "build": "npm --prefix client install && npm --prefix client run build",
     "test": "node --test \"server/test/**/*.test.js\"",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "samples": "node samples/build.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
+    "groq-sdk": "^1.6.0",
     "jsonwebtoken": "^9.0.3",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.1",
     "mongoose": "^9.13.4",
+    "multer": "^2.5.0",
+    "unpdf": "^3.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",
+    "docx": "^9.16.2",
     "mongodb-memory-server": "^12.0.0",
+    "pdf-lib": "^1.17.1",
     "prettier": "^3.10.3",
     "supertest": "^7.3.2"
   }

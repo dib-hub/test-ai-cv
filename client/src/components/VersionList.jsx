@@ -1,7 +1,7 @@
-// The user's saved CV versions (created from v2 onwards).
+// The user's saved CV versions.
 export default function VersionList({ versions }) {
   if (versions.length === 0) {
-    return <p className="empty">Upload your CV to get started — coming in v2</p>;
+    return <p className="empty">No CV versions yet.</p>;
   }
 
   return (

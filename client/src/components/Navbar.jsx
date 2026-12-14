@@ -16,6 +16,7 @@ export default function Navbar() {
           {user ? (
             <>
               <NavLink to="/dashboard">Dashboard</NavLink>
+              <NavLink to="/upload">Upload CV</NavLink>
               <NavLink to="/profile">Profile</NavLink>
               <NavLink to="/account">Account</NavLink>
               <span className="nav__email">{user.email}</span>

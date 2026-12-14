@@ -315,6 +315,19 @@ describe('PUT /api/auth/password', () => {
     assert.equal(typeof res.body.error, 'string');
   });
 
+  it('rejects a new password longer than 72 bytes, even if it is only 25 characters', async () => {
+    const { agent } = await registerAgent('ayesha@example.com');
+    // '€' is 3 bytes in UTF-8, so 25 of them = 75 bytes.
+    const newPassword = '€'.repeat(25);
+
+    const res = await agent
+      .put('/api/auth/password')
+      .send({ currentPassword: PASSWORD, newPassword });
+
+    assert.equal(res.status, 400);
+    assert.deepEqual(res.body, { error: 'New password must be at most 72 bytes' });
+  });
+
   it('switches the password: the old one stops working and the new one works', async () => {
     const { agent } = await registerAgent('ayesha@example.com');
 

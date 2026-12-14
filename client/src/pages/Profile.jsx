@@ -1,16 +1,26 @@
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useNoIndex } from '../hooks/useNoIndex.js';
 import Alert from '../components/Alert.jsx';
 import Loading from '../components/Loading.jsx';
-import ContactSection from '../components/profile/ContactSection.jsx';
-import SkillsSection from '../components/profile/SkillsSection.jsx';
-import EducationSection from '../components/profile/EducationSection.jsx';
-import ExperienceSection from '../components/profile/ExperienceSection.jsx';
-import ProjectsSection from '../components/profile/ProjectsSection.jsx';
+import ProfileEditor from '../components/profile/ProfileEditor.jsx';
 
 export default function Profile() {
   useNoIndex();
+  // Other pages can send a message along, e.g. the upload page after saving.
+  // We copy it into local state so it shows once, then clear the browser's
+  // history state so the message doesn't come back after a reload.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [message, setMessage] = useState(location.state?.message ?? '');
+
+  useEffect(() => {
+    if (location.state?.message) {
+      navigate('.', { replace: true, state: null });
+    }
+  }, [location.state, navigate]);
+
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -22,9 +32,8 @@ export default function Profile() {
       .catch((err) => setError(err.message));
   }, []);
 
-  // Change one top-level field, e.g. update('skills', ['React']).
-  function update(field, value) {
-    setProfile({ ...profile, [field]: value });
+  function handleChange(nextProfile) {
+    setProfile(nextProfile);
     setSaved(false);
   }
 
@@ -38,6 +47,7 @@ export default function Profile() {
       const data = await api('/profile', { method: 'PUT', body: profile });
       setProfile(data.profile);
       setSaved(true);
+      setMessage(''); // the "saved from your CV" message is old news now
     } catch (err) {
       setError(err.message);
     } finally {
@@ -53,27 +63,14 @@ export default function Profile() {
     <main>
       <h1>Your profile</h1>
       <p className="muted">This is the information your CVs are built from.</p>
+      {message && (
+        <div className="page-message">
+          <Alert type="success">{message}</Alert>
+        </div>
+      )}
 
       <form className="profile-form" onSubmit={handleSubmit}>
-        <ContactSection
-          name={profile.name}
-          contact={profile.contact}
-          onNameChange={(name) => update('name', name)}
-          onContactChange={(contact) => update('contact', contact)}
-        />
-        <SkillsSection skills={profile.skills} onChange={(skills) => update('skills', skills)} />
-        <EducationSection
-          education={profile.education}
-          onChange={(list) => update('education', list)}
-        />
-        <ExperienceSection
-          experience={profile.experience}
-          onChange={(list) => update('experience', list)}
-        />
-        <ProjectsSection
-          projects={profile.projects}
-          onChange={(list) => update('projects', list)}
-        />
+        <ProfileEditor profile={profile} onChange={handleChange} />
 
         <div className="save-bar">
           <button className="btn btn--primary" type="submit" disabled={saving}>

@@ -11,6 +11,7 @@ Groq is the only AI provider. Calls happen **only** in `server/`. All calls go t
 
 ```js
 // server/lib/groq.js
+// The one place that talks to the AI (Groq). zod checks what comes back.
 import Groq from 'groq-sdk';
 
 let client;
@@ -33,7 +34,9 @@ export class AiError extends Error {
  * Returns parsed, validated data — or throws AiError with a friendly message.
  */
 export async function askGroqJson({ system, user, schema, temperature = 0.2 }) {
-  if (!process.env.GROQ_API_KEY) throw new AiError('AI is not configured on this server', 503);
+  if (!process.env.GROQ_API_KEY || !process.env.GROQ_MODEL) {
+    throw new AiError('AI is not configured on this server', 503);
+  }
 
   let completion;
   try {
@@ -47,8 +50,9 @@ export async function askGroqJson({ system, user, schema, temperature = 0.2 }) {
       ],
     });
   } catch (err) {
-    if (err.status === 429)
+    if (err.status === 429) {
       throw new AiError('The AI is busy right now — please retry in a few seconds.', 429);
+    }
     throw new AiError('The AI service is unavailable. Please try again.');
   }
 
@@ -63,7 +67,17 @@ export async function askGroqJson({ system, user, schema, temperature = 0.2 }) {
   if (!result.success) throw new AiError('The AI answer was incomplete. Please try again.');
   return result.data;
 }
+
+// Callers use ai.askJson(...) instead of importing askGroqJson directly,
+// so tests can swap in a fake: t.mock.method(ai, 'askJson', async () => ({ ... })).
+export const ai = { askJson: askGroqJson };
 ```
+
+## The `ai` seam
+
+- Callers import `ai` and call `ai.askJson({ system, user, schema })` — never `askGroqJson` directly. ES module imports can't be reassigned, but an object's property can, so this is the one place tests hook in.
+- In tests: use `t.mock.method(ai, 'askJson', fake)` (see `server/test/fakeAi.js`); node:test restores it automatically.
+- Callers that tidy the AI answer themselves (e.g. `parseCv.js` normalises then runs `profileSchema`) pass a loose schema such as `z.looseObject({})` and validate after normalising.
 
 ## Rules when using it
 
@@ -73,4 +87,4 @@ export async function askGroqJson({ system, user, schema, temperature = 0.2 }) {
 - The central error handler turns `AiError` into `{ error: message }` with `err.status`.
 - ATS: the AI returns only a 0–10 quality rating + suggestions; the final score is computed in `server/lib/ats.js`. If `askGroqJson` throws, ATS falls back to the code-based parts and sets `aiError`.
 - ATS suggestions must pass the hallucination guard (`checkSuggestions`). Tailoring (v4) is the documented exception — see CLAUDE.md.
-- In tests, stub `askGroqJson`; never hit the real API.
+- In tests, use `t.mock.method(ai, 'askJson', fake)` (see `server/test/fakeAi.js`); node:test restores it automatically. Never hit the real API.

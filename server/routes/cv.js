@@ -1,11 +1,35 @@
 import express from 'express';
+import { extractText } from '../lib/extractText.js';
+import { httpError } from '../lib/httpError.js';
+import { parseCv } from '../lib/parseCv.js';
 import { loadOwned } from '../middleware/loadOwned.js';
 import { requireAuth } from '../middleware/requireAuth.js';
+import { uploadCv } from '../middleware/upload.js';
 import { CvVersion } from '../models/CvVersion.js';
+
+const MIN_TEXT_CHARS = 50; // less than this = scanned/image PDF
 
 const router = express.Router();
 
 router.use(requireAuth);
+
+// Upload a CV and get back the parsed profile for the review screen.
+// Nothing is saved here: the user checks the result, then saves it with PUT /api/profile.
+// uploadCv runs after requireAuth (router-level), so anonymous uploads are never read.
+router.post('/parse', uploadCv, async (req, res) => {
+  const text = await extractText(req.file.buffer, req.fileType);
+
+  // Scanned PDFs are just images: almost no text comes out.
+  if (text.replace(/\s/g, '').length < MIN_TEXT_CHARS) {
+    throw httpError(400, 'Please upload a text-based PDF or DOCX');
+  }
+
+  const profile = await parseCv(text);
+  res.json({
+    profile,
+    meta: { fileName: req.file.originalname, fileType: req.fileType, characters: text.length },
+  });
+});
 
 // List view: only the summary fields, newest first.
 router.get('/versions', async (req, res) => {
