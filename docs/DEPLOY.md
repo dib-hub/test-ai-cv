@@ -125,7 +125,7 @@ git tag -l 'v*'          # v0-scaffold … v4-tailor (+ v5-deployed once tagged)
 | "The AI is busy right now" (429)                                            | Groq's own rate limit (free tier)                 | Wait a few seconds and retry                                                                 |
 | "You've used the AI a lot in the last few minutes" (429)                    | Our limit: 20 AI requests per user per 10 minutes | Wait (the `Retry-After` header says how long) or use another account                         |
 | "Too many login attempts. Please wait 15 minutes." (429)                    | 10 wrong passwords for that email                 | Wait 15 minutes, or delete that email's document in the `ratelimits` collection in Atlas     |
-| A function times out after 30 s                                             | Slow AI answer                                    | Retry; if it keeps happening, check the model and reasoning settings in `server/lib/groq.js` |
+| A function times out after 60 s                                             | Slow AI answer                                    | Retry; if it keeps happening, check the model and reasoning settings in `server/lib/groq.js` |
 | Refreshing `/dashboard` gives Vercel's 404 page                             | SPA rewrite missing                               | `vercel.json` must rewrite `/(.*)` → `/index.html` (after the `/api` rule)                   |
 
 Function logs: Vercel project → **Logs** (or Deployments → the deployment → Functions).

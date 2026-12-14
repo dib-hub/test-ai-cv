@@ -24,7 +24,10 @@ export async function api(path, { method = 'GET', body } = {}) {
   }
 
   if (!res.ok) {
-    const error = new Error(data?.error || 'Request failed');
+    // 504 = Vercel stopped the function (time limit): its error page isn't JSON, so say it ourselves.
+    const fallback =
+      res.status === 504 ? 'The AI took too long to answer. Please try again.' : 'Request failed';
+    const error = new Error(data?.error || fallback);
     error.status = res.status; // lets a page react to e.g. 404 "not found"
     throw error;
   }

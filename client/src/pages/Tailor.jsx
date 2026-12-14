@@ -86,7 +86,7 @@ export default function Tailor() {
         />
       )}
 
-      {tailoring && <Loading text="Tailoring your CV to this job… this can take 15–30 seconds" />}
+      {tailoring && <Loading text="Tailoring your CV to this job… this can take up to a minute" />}
       <Alert>{error}</Alert>
     </main>
   );

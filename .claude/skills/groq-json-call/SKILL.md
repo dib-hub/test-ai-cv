@@ -30,7 +30,7 @@ export class AiError extends Error {
 }
 
 // gpt-oss models "think" before answering. Low reasoning effort keeps calls fast enough:
-// a live ATS call took 21.7 s, close to Vercel's 30 s function limit.
+// a live ATS call took 21.7 s, so calls stay well under Vercel's 60 s function limit (vercel.json).
 // Only gpt-oss gets the option; other models may not support it. Exported for unit tests.
 export function reasoningSettings(model) {
   return model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {};

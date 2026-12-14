@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const REQUEST_TIMEOUT_MS = 60_000; // AI steps can take ~20 s; Vercel stops functions at 30 s
+const REQUEST_TIMEOUT_MS = 70_000; // AI steps can take 20-40 s; Vercel stops functions at 60 s
 const SAMPLE_PDF = path.resolve(import.meta.dirname, '..', 'samples', 'average.pdf');
 
 // A fictional profile (never use real CVs).
