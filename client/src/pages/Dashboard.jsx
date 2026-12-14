@@ -3,16 +3,11 @@ import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useNoIndex } from '../hooks/useNoIndex.js';
-import { profileChecklist } from '../lib/profile.js';
+import { isProfileEmpty, profileChecklist } from '../lib/profile.js';
 import Alert from '../components/Alert.jsx';
 import Loading from '../components/Loading.jsx';
 import ProfileChecklist from '../components/ProfileChecklist.jsx';
 import VersionList from '../components/VersionList.jsx';
-
-// A brand-new profile has none of the checklist items filled in.
-function isEmpty(profile) {
-  return profileChecklist(profile).every((item) => !item.done);
-}
 
 export default function Dashboard() {
   useNoIndex();
@@ -41,7 +36,7 @@ export default function Dashboard() {
       <Alert>{error}</Alert>
       {loading && <Loading />}
 
-      {!loading && !error && isEmpty(profile) && (
+      {!loading && !error && isProfileEmpty(profile) && (
         <section className="card upload-nudge">
           <h2>Start with the CV you already have</h2>
           <p>Upload a PDF or DOCX and the AI fills in your profile for you.</p>
@@ -61,8 +56,9 @@ export default function Dashboard() {
         </div>
       )}
 
-      <p>
+      <p className="dashboard__links">
         <Link to="/profile">Edit your profile →</Link>
+        <Link to="/analyze">Check ATS score →</Link>
       </p>
     </main>
   );

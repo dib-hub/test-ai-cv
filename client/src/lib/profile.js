@@ -29,3 +29,17 @@ export function profileChecklist(profile) {
     { label: 'Projects', done: projects.length > 0 },
   ];
 }
+
+// Empty = no name, skills, education, experience or projects (contact is ignored).
+// This mirrors the server's rule for POST /api/cv/analyze, so the Analyze page never
+// shows its form for a profile the server would reject with "Please save your profile first".
+export function isProfileEmpty(profile) {
+  const { name, skills, education, experience, projects } = profile;
+  return (
+    name.trim() === '' &&
+    skills.length === 0 &&
+    education.length === 0 &&
+    experience.length === 0 &&
+    projects.length === 0
+  );
+}

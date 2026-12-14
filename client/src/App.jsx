@@ -9,6 +9,7 @@ import Dashboard from './pages/Dashboard.jsx';
 import Profile from './pages/Profile.jsx';
 import Account from './pages/Account.jsx';
 import Upload from './pages/Upload.jsx';
+import Analyze from './pages/Analyze.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
@@ -58,6 +59,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Upload />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/analyze"
+          element={
+            <ProtectedRoute>
+              <Analyze />
             </ProtectedRoute>
           }
         />

@@ -575,3 +575,258 @@ a {
 @media print {
   /* CvPreview print styles land in v5 */
 }
+
+/* ---------- ATS check ---------- */
+.analyze {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.analyze h1,
+.analyze > p {
+  margin: 0;
+}
+
+.field select {
+  font: inherit;
+  font-weight: 400;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.results {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.results__top {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-4);
+}
+
+.card h3 {
+  font-size: 1rem;
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+/* Score card: the colour band is set by a modifier class. */
+.score-card {
+  text-align: center;
+  border-top-width: 6px;
+}
+
+.score-card__number {
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.card .score-card__number {
+  color: var(--color-text);
+}
+
+.score-card__old {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.score-card__max {
+  font-size: 1.25rem;
+  color: var(--color-muted);
+}
+
+.card .score-card__band {
+  font-weight: 700;
+}
+
+.score-card--red {
+  border-top-color: var(--color-danger);
+}
+.score-card--red .score-card__band {
+  color: #b91c1c;
+}
+
+.score-card--amber {
+  border-top-color: #f59e0b;
+}
+.score-card--amber .score-card__band {
+  color: #b45309;
+}
+
+.score-card--green {
+  border-top-color: var(--color-success);
+}
+.score-card--green .score-card__band {
+  color: #15803d;
+}
+
+/* Breakdown rows */
+.breakdown__parts {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0 0;
+}
+
+.breakdown__label {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Striped grey bar when the AI part couldn't be scored. */
+.progress--unavailable {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-border),
+    var(--color-border) 6px,
+    #f1f5f9 6px,
+    #f1f5f9 12px
+  );
+}
+
+.card .breakdown__summary {
+  margin-top: var(--space-3);
+  color: var(--color-text);
+}
+
+/* Keyword chips */
+.chip {
+  padding: 2px var(--space-3);
+  border-radius: 999px;
+  font-size: 0.875rem;
+}
+
+.chip--found {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.chip--missing {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* Flaws, one colour per severity */
+.flaws__group ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.flaws__group--high h3 {
+  color: #b91c1c;
+}
+.flaws__group--medium h3 {
+  color: #b45309;
+}
+.flaws__group--low h3 {
+  color: var(--color-muted);
+}
+
+/* Suggestions */
+.suggestions h2 {
+  margin-bottom: var(--space-1);
+}
+
+.suggestions__list {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.suggestion__compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.suggestion__compare h3 {
+  margin-top: 0;
+}
+
+.card .suggestion__compare p {
+  color: var(--color-text);
+}
+
+.card .suggestion__blocked {
+  margin-top: var(--space-2);
+  color: #991b1b;
+}
+
+.suggestion__actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* Collapsed card after Accept / Reject */
+.suggestion--accepted,
+.suggestion--rejected {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  font-size: 0.9375rem;
+}
+
+.suggestion--accepted {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.suggestion--rejected {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.btn--small {
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.875rem;
+}
+
+.placeholder-input {
+  font: inherit;
+  width: 8rem;
+  margin: 0 var(--space-1);
+  padding: 0 var(--space-2);
+  border: 1px dashed var(--color-primary);
+  border-radius: 6px;
+  background: #eef2ff;
+}
+
+/* The CV text keeps its line breaks. */
+.cv-text {
+  margin: var(--space-3) 0 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  max-height: 480px;
+  overflow: auto;
+}
+
+.cv-text mark {
+  background: #bbf7d0;
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.dashboard__links {
+  display: flex;
+  gap: var(--space-4);
+}
+
+@media (max-width: 720px) {
+  .results__top,
+  .suggestion__compare {
+    grid-template-columns: 1fr;
+  }
+}
