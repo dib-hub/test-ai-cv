@@ -10,6 +10,8 @@ import Profile from './pages/Profile.jsx';
 import Account from './pages/Account.jsx';
 import Upload from './pages/Upload.jsx';
 import Analyze from './pages/Analyze.jsx';
+import Tailor from './pages/Tailor.jsx';
+import Version from './pages/Version.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
@@ -67,6 +69,22 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Analyze />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tailor"
+          element={
+            <ProtectedRoute>
+              <Tailor />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/versions/:id"
+          element={
+            <ProtectedRoute>
+              <Version />
             </ProtectedRoute>
           }
         />

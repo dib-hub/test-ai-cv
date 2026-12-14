@@ -5,12 +5,14 @@ import { isEmptyProfile } from '../lib/ats.js';
 import { extractText } from '../lib/extractText.js';
 import { httpError } from '../lib/httpError.js';
 import { parseCv } from '../lib/parseCv.js';
-import { loadOwned } from '../middleware/loadOwned.js';
+import { codeOnly, SCORE_NOTES, scoreForJob } from '../lib/scoreForJob.js';
+import { askTailoring, buildTailoredCv } from '../lib/tailorCv.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { uploadCv } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
 import { CvVersion } from '../models/CvVersion.js';
 import { Profile } from '../models/Profile.js';
+import versionRoutes from './versions.js';
 
 const MIN_TEXT_CHARS = 50; // less than this = scanned/image PDF
 
@@ -24,6 +26,41 @@ const analyzeSchema = z.object({
     .max(15_000, 'Job description is too long (max 15 000 characters)')
     .optional(),
 });
+
+const tailorSchema = z.object({
+  targetRole: z
+    .string({ error: 'Please enter a target role' })
+    .trim()
+    .min(2, 'Target role: please enter at least 2 characters')
+    .max(100, 'Target role is too long (max 100 characters)'),
+  jobDescription: z
+    .string({ error: 'Job description: please paste at least 50 characters' })
+    .trim()
+    .min(50, 'Job description: please paste at least 50 characters')
+    .max(15_000, 'Job description is too long (max 15 000 characters)'),
+  title: z
+    .string({ error: 'Title must be text' })
+    .trim()
+    .max(120, 'Title is too long (max 120 characters)')
+    .optional(),
+});
+
+// "14 Dec 2026"
+const shortDate = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+// The user's saved profile as a plain object, or a 400 when there is nothing to work with.
+async function loadProfile(userId) {
+  const doc = await Profile.findOne({ userId });
+  const profile = doc?.toObject();
+  if (!profile || isEmptyProfile(profile)) {
+    throw httpError(400, 'Please save your profile first');
+  }
+  return profile;
+}
 
 const router = express.Router();
 
@@ -50,31 +87,51 @@ router.post('/parse', uploadCv, async (req, res) => {
 // ATS check of the saved profile. Nothing is stored: accepted suggestions are
 // saved by the client through PUT /api/profile.
 router.post('/analyze', validate(analyzeSchema), async (req, res) => {
-  const doc = await Profile.findOne({ userId: req.userId });
-  const profile = doc?.toObject();
-  if (!profile || isEmptyProfile(profile)) {
-    throw httpError(400, 'Please save your profile first');
-  }
-
+  const profile = await loadProfile(req.userId);
   res.json(await analyzeProfile(profile, req.body));
 });
 
-// List view: only the summary fields, newest first.
-router.get('/versions', async (req, res) => {
-  const versions = await CvVersion.find({ userId: req.userId })
-    .select('title targetRole atsScore createdAt')
-    .sort({ createdAt: -1, _id: -1 });
-  res.json({ versions });
+// Tailor the saved profile to one job and save it as a new CV version.
+// Tailoring needs the AI: if that call fails, the AiError (429/502/503) is the response and nothing is saved.
+router.post('/tailor', validate(tailorSchema), async (req, res) => {
+  const profile = await loadProfile(req.userId);
+  const { targetRole, jobDescription } = req.body;
+
+  const aiAnswer = await askTailoring(profile, { targetRole, jobDescription });
+  const { content, addedSkills } = buildTailoredCv(profile, aiAnswer);
+
+  // Score the original and the tailored CV for the same job, at the same time.
+  // If the AI rating fails here, the scores fall back to code only — the version is still saved.
+  let [base, tailored] = await Promise.all([
+    scoreForJob(profile, { targetRole, jobDescription }),
+    scoreForJob(content, { targetRole, jobDescription }),
+  ]);
+
+  // Compare apples to apples: if either score is missing the AI rating, use code checks for both.
+  let scoreNote = SCORE_NOTES.none;
+  if (base.aiError || tailored.aiError) {
+    base = codeOnly(base);
+    tailored = codeOnly(tailored);
+    scoreNote = SCORE_NOTES.bothCodeOnly;
+  }
+
+  const version = await CvVersion.create({
+    userId: req.userId,
+    title: req.body.title || `${targetRole} — ${shortDate.format(new Date())}`,
+    targetRole,
+    jobDescription,
+    content,
+    atsScore: tailored.score,
+    baseScore: base.score,
+    breakdown: tailored.breakdown,
+    scoreNote,
+    suggestions: [],
+    addedSkills,
+  });
+  res.status(201).json({ version });
 });
 
-// loadOwned only finds versions that belong to this user (404 otherwise).
-router.get('/versions/:id', loadOwned(CvVersion), (req, res) => {
-  res.json({ version: req.doc });
-});
-
-router.delete('/versions/:id', loadOwned(CvVersion), async (req, res) => {
-  await req.doc.deleteOne();
-  res.json({ ok: true });
-});
+// List, read, edit and delete saved versions (still behind requireAuth above).
+router.use('/versions', versionRoutes);
 
 export default router;

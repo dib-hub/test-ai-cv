@@ -155,6 +155,7 @@ describe('CV version ownership', () => {
     for (const v of res.body.versions) {
       assert.deepEqual(Object.keys(v).sort(), [
         'atsScore',
+        'baseScore', // added in v4 for the before/after comparison
         'createdAt',
         'id',
         'targetRole',

@@ -18,6 +18,7 @@ export default function Navbar() {
               <NavLink to="/dashboard">Dashboard</NavLink>
               <NavLink to="/upload">Upload CV</NavLink>
               <NavLink to="/analyze">ATS check</NavLink>
+              <NavLink to="/tailor">Tailor to a job</NavLink>
               <NavLink to="/profile">Profile</NavLink>
               <NavLink to="/account">Account</NavLink>
               <span className="nav__email">{user.email}</span>

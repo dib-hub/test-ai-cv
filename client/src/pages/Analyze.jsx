@@ -12,7 +12,7 @@ import HighlightedText from '../components/ats/HighlightedText.jsx';
 import FlawList from '../components/ats/FlawList.jsx';
 import SuggestionCard from '../components/ats/SuggestionCard.jsx';
 import AnalyzeForm from '../components/ats/AnalyzeForm.jsx';
-import EmptyProfileNotice from '../components/ats/EmptyProfileNotice.jsx';
+import EmptyProfileNotice from '../components/EmptyProfileNotice.jsx';
 
 export default function Analyze() {
   useNoIndex();
@@ -112,7 +112,7 @@ export default function Analyze() {
 
   // One <main> and <h1> for every state, so the page doesn't jump while loading.
   return (
-    <main className="analyze">
+    <main className="narrow-page">
       <h1>ATS check</h1>
       <p className="muted">
         See how an applicant tracking system reads your CV. AI gives judgement, code gives

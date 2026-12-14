@@ -24,7 +24,9 @@ export async function api(path, { method = 'GET', body } = {}) {
   }
 
   if (!res.ok) {
-    throw new Error(data?.error || 'Request failed');
+    const error = new Error(data?.error || 'Request failed');
+    error.status = res.status; // lets a page react to e.g. 404 "not found"
+    throw error;
   }
   return data;
 }

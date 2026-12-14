@@ -31,8 +31,8 @@ export function profileChecklist(profile) {
 }
 
 // Empty = no name, skills, education, experience or projects (contact is ignored).
-// This mirrors the server's rule for POST /api/cv/analyze, so the Analyze page never
-// shows its form for a profile the server would reject with "Please save your profile first".
+// This mirrors the server's rule for POST /api/cv/analyze AND POST /api/cv/tailor, so the
+// Analyze and Tailor pages never show a form the server would reject with "Please save your profile first".
 export function isProfileEmpty(profile) {
   const { name, skills, education, experience, projects } = profile;
   return (

@@ -90,3 +90,27 @@ export const MESSY_ANSWER = {
   experience: null,
   // projects is missing on purpose
 };
+
+// --- Tailored CVs (v4) -------------------------------------------------------------
+// One tailor request asks the AI several times: once to tailor the CV, and once per
+// analysis (the original profile and the tailored CV are both scored).
+export const ANALYSIS_ANSWER = {
+  rating: 8,
+  summary: 'Clear and relevant.',
+  flaws: [],
+  suggestions: [],
+};
+
+// The ATS analysis is the only call whose system prompt casts the AI as a recruiter.
+export function isAnalysisCall(args) {
+  return /recruiter/i.test(args?.system ?? '');
+}
+
+// Fake AI for the tailor flow. `tailoring` and `analysis` are answers or functions (args) => answer
+// (a function may throw, e.g. an AiError). Returns the mock, like fakeAi.
+export function fakeTailorAi(t, { tailoring, analysis = ANALYSIS_ANSWER }) {
+  return fakeAi(t, (args) => {
+    const answer = isAnalysisCall(args) ? analysis : tailoring;
+    return typeof answer === 'function' ? answer(args) : structuredClone(answer);
+  });
+}

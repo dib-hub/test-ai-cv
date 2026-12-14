@@ -34,7 +34,7 @@ Never print, log or commit secrets. Never open .env on screen.
 ```js
 User      { email, passwordHash, createdAt }
 Profile   { userId, name, contact, education[], skills[], experience[], projects[] }
-CvVersion { userId, title, targetRole, jobDescription, content, atsScore, breakdown, suggestions[], createdAt }
+CvVersion { userId, title, targetRole, jobDescription, content, atsScore, baseScore, breakdown, addedSkills[], scoreNote, suggestions[], createdAt }
 ```
 
 Every query must be scoped to the authenticated `userId`.

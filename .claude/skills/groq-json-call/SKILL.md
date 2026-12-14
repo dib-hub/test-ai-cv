@@ -29,6 +29,13 @@ export class AiError extends Error {
   }
 }
 
+// gpt-oss models "think" before answering. Low reasoning effort keeps calls fast enough:
+// a live ATS call took 21.7 s, close to Vercel's 30 s function limit.
+// Only gpt-oss gets the option; other models may not support it.
+function reasoningSettings(model) {
+  return model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {};
+}
+
 /**
  * Ask Groq for JSON and validate it with a zod schema.
  * Returns parsed, validated data — or throws AiError with a friendly message.
@@ -43,6 +50,7 @@ export async function askGroqJson({ system, user, schema, temperature = 0.2 }) {
     completion = await getClient().chat.completions.create({
       model: process.env.GROQ_MODEL, // never hard-code: Groq retires models
       temperature,
+      ...reasoningSettings(process.env.GROQ_MODEL),
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: system },
