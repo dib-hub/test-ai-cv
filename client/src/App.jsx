@@ -1,15 +1,68 @@
 import { Routes, Route } from 'react-router-dom';
+import Layout from './components/Layout.jsx';
+import ProtectedRoute from './auth/ProtectedRoute.jsx';
+import GuestRoute from './auth/GuestRoute.jsx';
 import Landing from './pages/Landing.jsx';
+import Login from './pages/Login.jsx';
+import Register from './pages/Register.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import Profile from './pages/Profile.jsx';
+import Account from './pages/Account.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Landing />} />
+      <Route element={<Layout />}>
+        {/* Public */}
+        <Route path="/" element={<Landing />} />
 
-      {/* v1: /login, /register and protected routes (wrapped in <ProtectedRoute>) go here */}
+        {/* Only for logged-out visitors */}
+        <Route
+          path="/login"
+          element={
+            <GuestRoute>
+              <Login />
+            </GuestRoute>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <GuestRoute>
+              <Register />
+            </GuestRoute>
+          }
+        />
 
-      <Route path="*" element={<NotFound />} />
+        {/* Login required */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/account"
+          element={
+            <ProtectedRoute>
+              <Account />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="*" element={<NotFound />} />
+      </Route>
     </Routes>
   );
 }

@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom';
 import ApiStatus from '../components/ApiStatus.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 const features = [
   {
@@ -15,14 +17,12 @@ const features = [
   },
 ];
 
+// The only public, indexable page (no useNoIndex here on purpose).
 export default function Landing() {
-  return (
-    <div className="page">
-      <header className="nav">
-        <span className="logo">AI CV Parser</span>
-        <ApiStatus />
-      </header>
+  const { user } = useAuth();
 
+  return (
+    <>
       <main>
         <section className="hero">
           <h1>ATS-ready CVs in minutes</h1>
@@ -31,12 +31,20 @@ export default function Landing() {
             job.
           </p>
           <div className="hero__actions">
-            <button className="btn btn--primary" disabled title="Coming in v1">
-              Register
-            </button>
-            <button className="btn btn--ghost" disabled title="Coming in v1">
-              Login
-            </button>
+            {user ? (
+              <Link className="btn btn--primary" to="/dashboard">
+                Go to dashboard
+              </Link>
+            ) : (
+              <>
+                <Link className="btn btn--primary" to="/register">
+                  Register
+                </Link>
+                <Link className="btn btn--ghost" to="/login">
+                  Log in
+                </Link>
+              </>
+            )}
           </div>
         </section>
 
@@ -50,7 +58,10 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="footer">Built live at the DibHub webinar</footer>
-    </div>
+      <footer className="footer">
+        <p>Built live at the DibHub webinar</p>
+        <ApiStatus />
+      </footer>
+    </>
   );
 }

@@ -1,6 +1,10 @@
+import cookieParser from 'cookie-parser';
 import express from 'express';
 import { ensureDb } from './middleware/ensureDb.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import authRoutes from './routes/auth.js';
+import cvRoutes from './routes/cv.js';
+import profileRoutes from './routes/profile.js';
 
 const app = express();
 
@@ -11,6 +15,8 @@ app.disable('x-powered-by');
 
 // Parse JSON bodies only. Keeping it JSON-only also blocks cross-site HTML form posts.
 app.use(express.json({ limit: '1mb' }));
+// Reads the Cookie header into req.cookies (the login token lives in a cookie).
+app.use(cookieParser());
 
 const api = express.Router();
 
@@ -22,7 +28,9 @@ api.get('/health', (req, res) => {
 // Everything below the health check needs the database.
 api.use(ensureDb);
 
-// Route groups (auth, profile, cv) are mounted here from v1 onwards.
+api.use('/auth', authRoutes);
+api.use('/profile', profileRoutes);
+api.use('/cv', cvRoutes);
 
 // Any other /api/* path is an unknown endpoint.
 api.use((req, res) => {

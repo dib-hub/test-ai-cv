@@ -16,7 +16,7 @@ Audience: university students. Code must be clean, readable and easy to explain 
 - Text extraction: `unpdf` (PDF; serverless pdf.js build, loaded lazily) and `mammoth` (DOCX), both local libraries with no API. Not `pdf-parse`: its pdfjs-dist needs native `@napi-rs/canvas`, which Vercel's file tracing misses, so the whole function crashed on startup.
 - Validation: `zod`
 - Auth: `bcryptjs` (pure-JS bcrypt, no native build on Vercel) + JWT in httpOnly, SameSite=Lax cookie (7 days). Change-password only; email reset is homework.
-- Local dev without `MONGODB_URI` falls back to `mongodb-memory-server` (see `server/dev.js`); data is lost on restart.
+- Local dev without `MONGODB_URI` falls back to `mongodb-memory-server` (see `server/dev.js`); data persists in `.data/mongo` (gitignored) across `--watch` restarts — delete that folder to reset. Without `JWT_SECRET`, development uses a fixed dev-only secret so logins survive restarts too.
 
 ## Environment variables (only these)
 

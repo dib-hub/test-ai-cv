@@ -2,6 +2,8 @@
 // Never reads .env — tests run fully offline with fake values.
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
+import { before, after, beforeEach } from 'node:test';
+import { connectDb } from '../db.js';
 
 process.env.JWT_SECRET = 'test-secret';
 process.env.NODE_ENV = 'test';
@@ -31,4 +33,15 @@ export async function clearDb() {
   for (const collection of collections) {
     await collection.deleteMany({});
   }
+}
+
+// One-line setup for test files that talk to the database:
+// start MongoDB before the file, wipe it before each test, stop it at the end.
+export function useTestDb() {
+  before(async () => {
+    const uri = await startTestDb();
+    await connectDb(uri);
+  });
+  beforeEach(clearDb);
+  after(stopTestDb);
 }
