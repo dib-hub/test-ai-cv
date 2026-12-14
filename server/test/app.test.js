@@ -10,7 +10,9 @@ describe('Express app (v0 scaffold)', () => {
 
     assert.equal(res.status, 200);
     assert.match(res.headers['content-type'], /application\/json/);
-    assert.deepEqual(res.body, { ok: true });
+    // v5: health also reports the database state. This file never connects to MongoDB.
+    assert.equal(res.body.ok, true);
+    assert.equal(typeof res.body.db, 'string');
   });
 
   it('returns 404 with { error: "Not found" } for an unknown API route', async () => {

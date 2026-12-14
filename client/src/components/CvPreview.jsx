@@ -1,6 +1,7 @@
 // A single-column CV built from a profile-shaped `content` object.
 // Plain semantic HTML (h1, h2, ul) so it reads well, prints well and parses well in an ATS.
 // `highlightSkills` (optional) marks skills on screen only; print CSS removes the mark.
+// `.cv-preview` is the only thing that prints (see the print CSS in index.css).
 
 // "Jan 2024 – Present", "2023", or nothing.
 function dateRange(start, end) {
@@ -115,7 +116,7 @@ function Education({ education }) {
 
 export default function CvPreview({ content, highlightSkills = [] }) {
   return (
-    <article className="cv" aria-label="CV preview">
+    <article className="cv cv-preview" aria-label="CV preview">
       <header className="cv__header">
         <h1>{content.name || 'Your name'}</h1>
         <ContactLine contact={content.contact} />

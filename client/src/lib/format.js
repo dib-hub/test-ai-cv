@@ -6,3 +6,16 @@ export function formatDate(isoString) {
     year: 'numeric',
   });
 }
+
+// A safe PDF file name: letters, digits and hyphens only.
+// pdfFileName('Ayesha Khan', 'CV', 'Frontend Developer Intern') → "Ayesha-Khan-CV-Frontend-Developer-Intern"
+export function pdfFileName(...parts) {
+  const name = parts
+    .filter(Boolean)
+    .join(' ')
+    .normalize('NFD') // "é" → "e" + accent…
+    .replace(/[̀-ͯ]/g, '') // …then drop the accent
+    .replace(/[^a-zA-Z0-9]+/g, '-') // anything else becomes a hyphen
+    .replace(/^-+|-+$/g, ''); // no hyphens at the start or end
+  return name.slice(0, 80) || 'CV';
+}

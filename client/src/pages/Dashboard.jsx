@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useNoIndex } from '../hooks/useNoIndex.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 import { isProfileEmpty, profileChecklist } from '../lib/profile.js';
 import Alert from '../components/Alert.jsx';
 import Loading from '../components/Loading.jsx';
@@ -11,6 +12,7 @@ import VersionList from '../components/VersionList.jsx';
 
 export default function Dashboard() {
   useNoIndex();
+  usePageTitle('Dashboard');
   const { user } = useAuth();
   const [profile, setProfile] = useState(null);
   const [versions, setVersions] = useState([]);
@@ -34,7 +36,7 @@ export default function Dashboard() {
       <p className="muted">Signed in as {user.email}</p>
 
       <Alert>{error}</Alert>
-      {loading && <Loading />}
+      {loading && <Loading text="Loading your dashboard…" />}
 
       {!loading && !error && isProfileEmpty(profile) && (
         <section className="card upload-nudge">
@@ -59,6 +61,7 @@ export default function Dashboard() {
       <p className="dashboard__links">
         <Link to="/profile">Edit your profile →</Link>
         <Link to="/analyze">Check ATS score →</Link>
+        <Link to="/profile/preview">Preview &amp; download your CV →</Link>
       </p>
     </main>
   );

@@ -7,6 +7,7 @@ import { httpError } from '../lib/httpError.js';
 import { parseCv } from '../lib/parseCv.js';
 import { codeOnly, SCORE_NOTES, scoreForJob } from '../lib/scoreForJob.js';
 import { askTailoring, buildTailoredCv } from '../lib/tailorCv.js';
+import { aiLimit } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { uploadCv } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
@@ -15,6 +16,7 @@ import { Profile } from '../models/Profile.js';
 import versionRoutes from './versions.js';
 
 const MIN_TEXT_CHARS = 50; // less than this = scanned/image PDF
+const MAX_VERSIONS = 20; // saved CV versions per user: keeps storage and AI use in check
 
 const TARGET_ROLES = ['frontend', 'backend', 'fullstack', 'mobile', 'data', 'devops'];
 
@@ -77,6 +79,9 @@ router.post('/parse', uploadCv, async (req, res) => {
     throw httpError(400, 'Please upload a text-based PDF or DOCX');
   }
 
+  // Only count requests that will call the AI: the checks above refuse bad files for free.
+  await aiLimit.use(req, res);
+
   const profile = await parseCv(text);
   res.json({
     profile,
@@ -88,6 +93,7 @@ router.post('/parse', uploadCv, async (req, res) => {
 // saved by the client through PUT /api/profile.
 router.post('/analyze', validate(analyzeSchema), async (req, res) => {
   const profile = await loadProfile(req.userId);
+  await aiLimit.use(req, res); // only count requests that will call the AI
   res.json(await analyzeProfile(profile, req.body));
 });
 
@@ -95,6 +101,17 @@ router.post('/analyze', validate(analyzeSchema), async (req, res) => {
 // Tailoring needs the AI: if that call fails, the AiError (429/502/503) is the response and nothing is saved.
 router.post('/tailor', validate(tailorSchema), async (req, res) => {
   const profile = await loadProfile(req.userId);
+
+  // Check the cap BEFORE calling the AI, so a full account never spends an AI call.
+  const versionCount = await CvVersion.countDocuments({ userId: req.userId });
+  if (versionCount >= MAX_VERSIONS) {
+    throw httpError(
+      400,
+      `You have ${MAX_VERSIONS} saved versions — delete one to tailor a new CV.`,
+    );
+  }
+
+  await aiLimit.use(req, res); // only count requests that will call the AI
   const { targetRole, jobDescription } = req.body;
 
   const aiAnswer = await askTailoring(profile, { targetRole, jobDescription });

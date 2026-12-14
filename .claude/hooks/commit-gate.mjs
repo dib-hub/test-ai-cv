@@ -20,7 +20,11 @@ function block(reason) {
 
 const SECRET_PATTERNS = [
   [/gsk_[A-Za-z0-9]{20,}/, 'a Groq API key'],
-  [/mongodb(\+srv)?:\/\/[^\s:@/'"]+:[^\s@/'"]+@/, 'a MongoDB connection string with a password'],
+  // (?!<) lets documentation placeholders like `user:<password>@` through; real passwords are still caught.
+  [
+    /mongodb(\+srv)?:\/\/[^\s:@/'"]+:(?!<)[^\s@/'"]+@/,
+    'a MongoDB connection string with a password',
+  ],
   // .env-style lines (`JWT_SECRET=abc…`), not code like `process.env.JWT_SECRET = 'test-secret'`.
   [
     // [ \t] not \s: \s would match a newline and read past an empty `KEY=` into the next line.

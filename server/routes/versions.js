@@ -8,6 +8,7 @@ import { profileSchema } from '../lib/profileSchema.js';
 import { codeOnly, SCORE_NOTES, scoreForJob } from '../lib/scoreForJob.js';
 import { findAddedSkills } from '../lib/tailorCv.js';
 import { loadOwned } from '../middleware/loadOwned.js';
+import { aiLimit } from '../middleware/rateLimit.js';
 import { validate } from '../middleware/validate.js';
 import { CvVersion } from '../models/CvVersion.js';
 import { Profile } from '../models/Profile.js';
@@ -25,6 +26,12 @@ const editSchema = z
   .refine((body) => body.title !== undefined || body.content !== undefined, {
     error: 'Nothing to update: send a title or content',
   });
+
+// True when the request sends content that differs from what's saved (only then do we re-score with AI).
+function contentChanged(req) {
+  const { content } = req.body;
+  return content !== undefined && !isDeepStrictEqual(content, req.doc.content);
+}
 
 const router = express.Router();
 
@@ -50,7 +57,9 @@ router.patch('/:id', loadOwned(CvVersion), validate(editSchema), async (req, res
 
   if (title !== undefined) version.title = title;
 
-  if (content !== undefined && !isDeepStrictEqual(content, version.content)) {
+  if (contentChanged(req)) {
+    // Renaming is free: only changed content is re-scored by the AI, so only that counts.
+    await aiLimit.use(req, res);
     const profileDoc = await Profile.findOne({ userId: req.userId });
     let tailored = await scoreForJob(content, {
       targetRole: version.targetRole,

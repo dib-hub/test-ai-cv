@@ -2,14 +2,16 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useNoIndex } from '../hooks/useNoIndex.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 import Alert from '../components/Alert.jsx';
 import Loading from '../components/Loading.jsx';
 import AddedSkills from '../components/AddedSkills.jsx';
 import CvPreview from '../components/CvPreview.jsx';
+import DownloadPdfButton from '../components/DownloadPdfButton.jsx';
 import ProfileEditor from '../components/profile/ProfileEditor.jsx';
 import EditableTitle from '../components/tailor/EditableTitle.jsx';
 import ScoreCompare from '../components/tailor/ScoreCompare.jsx';
-import { formatDate } from '../lib/format.js';
+import { formatDate, pdfFileName } from '../lib/format.js';
 
 export default function Version() {
   useNoIndex();
@@ -24,6 +26,8 @@ export default function Version() {
 
   // "Edit content": a copy of content we can change freely until Save or Cancel.
   const [draft, setDraft] = useState(null);
+
+  usePageTitle(version?.title || 'CV version');
 
   useEffect(() => {
     api(`/cv/versions/${id}`)
@@ -108,14 +112,19 @@ export default function Version() {
   }
 
   if (!version) {
-    return error ? <Alert>{error}</Alert> : <Loading text="Loading your CV version…" />;
+    return (
+      <main className="version">
+        <h1>CV version</h1>
+        {error ? <Alert>{error}</Alert> : <Loading text="Loading your CV version…" />}
+      </main>
+    );
   }
 
   const editing = draft !== null;
 
   return (
-    <main className="version">
-      {/* Everything except the CV itself is hidden when printing. */}
+    // `print-cv`: when printing, everything in here except the CV is hidden.
+    <main className="version print-cv">
       <header className="version__header no-print">
         <EditableTitle title={version.title} onSave={renameTo} disabled={saving} />
         <p className="muted">
@@ -139,6 +148,11 @@ export default function Version() {
       )}
 
       <div className="version__toolbar no-print">
+        {!editing && (
+          <DownloadPdfButton
+            fileName={pdfFileName(version.content.name, 'CV', version.targetRole)}
+          />
+        )}
         {!editing && (
           <button
             type="button"

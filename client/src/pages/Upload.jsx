@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useNoIndex } from '../hooks/useNoIndex.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 import Alert from '../components/Alert.jsx';
 import Loading from '../components/Loading.jsx';
 import FileDrop from '../components/FileDrop.jsx';
@@ -9,6 +10,7 @@ import ProfileEditor from '../components/profile/ProfileEditor.jsx';
 
 export default function Upload() {
   useNoIndex();
+  usePageTitle('Upload CV');
   const navigate = useNavigate();
 
   // Step 1: choosing and reading the file

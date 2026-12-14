@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useNoIndex } from '../hooks/useNoIndex.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 import Alert from '../components/Alert.jsx';
 import Loading from '../components/Loading.jsx';
 import ProfileEditor from '../components/profile/ProfileEditor.jsx';
 
 export default function Profile() {
   useNoIndex();
+  usePageTitle('Profile');
   // Other pages can send a message along, e.g. the upload page after saving.
   // We copy it into local state so it shows once, then clear the browser's
   // history state so the message doesn't come back after a reload.
@@ -56,13 +58,25 @@ export default function Profile() {
   }
 
   if (!profile) {
-    return error ? <Alert>{error}</Alert> : <Loading text="Loading your profile…" />;
+    return (
+      <main>
+        <h1>Your profile</h1>
+        {error ? <Alert>{error}</Alert> : <Loading text="Loading your profile…" />}
+      </main>
+    );
   }
 
   return (
     <main>
-      <h1>Your profile</h1>
-      <p className="muted">This is the information your CVs are built from.</p>
+      <div className="page-heading">
+        <div>
+          <h1>Your profile</h1>
+          <p className="muted">This is the information your CVs are built from.</p>
+        </div>
+        <Link className="btn btn--ghost" to="/profile/preview">
+          Preview &amp; download
+        </Link>
+      </div>
       {message && (
         <div className="page-message">
           <Alert type="success">{message}</Alert>

@@ -7,6 +7,7 @@ import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Profile from './pages/Profile.jsx';
+import ProfilePreview from './pages/ProfilePreview.jsx';
 import Account from './pages/Account.jsx';
 import Upload from './pages/Upload.jsx';
 import Analyze from './pages/Analyze.jsx';
@@ -53,6 +54,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile/preview"
+          element={
+            <ProtectedRoute>
+              <ProfilePreview />
             </ProtectedRoute>
           }
         />

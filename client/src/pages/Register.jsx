@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useNoIndex } from '../hooks/useNoIndex.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 import AuthForm from '../components/AuthForm.jsx';
 
 export default function Register() {
   useNoIndex();
+  usePageTitle('Register');
   const { register } = useAuth();
 
   // Registering also logs you in, so <GuestRoute> takes us to the dashboard.

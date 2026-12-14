@@ -1,28 +1,40 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useNoIndex } from '../hooks/useNoIndex.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 import { isProfileEmpty } from '../lib/profile.js';
 import Alert from '../components/Alert.jsx';
 import Loading from '../components/Loading.jsx';
 import EmptyProfileNotice from '../components/EmptyProfileNotice.jsx';
 import TailorForm from '../components/tailor/TailorForm.jsx';
 
+// Same limit as the server: it refuses to tailor once you have this many versions.
+const MAX_VERSIONS = 20;
+
 export default function Tailor() {
   useNoIndex();
+  usePageTitle('Tailor to a job');
   const navigate = useNavigate();
 
   const [profile, setProfile] = useState(null);
+  const [versionCount, setVersionCount] = useState(0);
   const [form, setForm] = useState({ targetRole: '', jobDescription: '', title: '' });
   const [tailoring, setTailoring] = useState(false);
   const [error, setError] = useState('');
 
-  // We only need the profile to know whether there is anything to tailor.
+  // The profile tells us whether there is anything to tailor;
+  // the version count whether there is room for one more.
   useEffect(() => {
-    api('/profile')
-      .then((data) => setProfile(data.profile))
+    Promise.all([api('/profile'), api('/cv/versions')])
+      .then(([profileData, versionsData]) => {
+        setVersionCount(versionsData.versions.length);
+        setProfile(profileData.profile);
+      })
       .catch((err) => setError(err.message));
   }, []);
+
+  const atLimit = versionCount >= MAX_VERSIONS;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -58,11 +70,23 @@ export default function Tailor() {
         <EmptyProfileNotice reason="We tailor your saved profile, so add your CV first." />
       )}
 
-      {profile && !isProfileEmpty(profile) && (
-        <TailorForm form={form} onChange={setForm} onSubmit={handleSubmit} disabled={tailoring} />
+      {profile && !isProfileEmpty(profile) && atLimit && (
+        <Alert type="warning">
+          You have {MAX_VERSIONS} saved versions — delete one to tailor a new CV. Open a version
+          from your <Link to="/dashboard">dashboard</Link> and press Delete version.
+        </Alert>
       )}
 
-      {tailoring && <Loading text="Tailoring your CV to this job… ~15–30 s" />}
+      {profile && !isProfileEmpty(profile) && (
+        <TailorForm
+          form={form}
+          onChange={setForm}
+          onSubmit={handleSubmit}
+          disabled={tailoring || atLimit}
+        />
+      )}
+
+      {tailoring && <Loading text="Tailoring your CV to this job… this can take 15–30 seconds" />}
       <Alert>{error}</Alert>
     </main>
   );

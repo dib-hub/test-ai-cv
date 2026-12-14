@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { useNoIndex } from '../hooks/useNoIndex.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 import { isProfileEmpty } from '../lib/profile.js';
 import { setAtPath } from '../lib/profilePath.js';
 import Alert from '../components/Alert.jsx';
@@ -16,6 +17,7 @@ import EmptyProfileNotice from '../components/EmptyProfileNotice.jsx';
 
 export default function Analyze() {
   useNoIndex();
+  usePageTitle('ATS check');
 
   const [profile, setProfile] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -136,7 +138,7 @@ export default function Analyze() {
         />
       )}
 
-      {busy && <Loading text="Analysing your CV…" />}
+      {busy && <Loading text="Analysing your CV… this can take 10–20 seconds" />}
       <Alert>{error}</Alert>
 
       {result && !busy && (

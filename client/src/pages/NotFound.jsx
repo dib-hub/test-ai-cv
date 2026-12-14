@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useNoIndex } from '../hooks/useNoIndex.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 
 export default function NotFound() {
   useNoIndex();
+  usePageTitle('Page not found');
 
   return (
     <main className="not-found">

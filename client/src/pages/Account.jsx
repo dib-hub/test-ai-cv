@@ -1,10 +1,12 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useNoIndex } from '../hooks/useNoIndex.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 import ChangePasswordForm from '../components/ChangePasswordForm.jsx';
 
 export default function Account() {
   useNoIndex();
+  usePageTitle('Account');
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 

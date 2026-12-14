@@ -8,6 +8,7 @@ import {
   signToken,
 } from '../lib/auth.js';
 import { httpError } from '../lib/httpError.js';
+import { loginLimit } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
 import { User } from '../models/User.js';
@@ -79,12 +80,15 @@ const DUMMY_HASH = '$2b$10$DhUaS4lJMZjvZD5kh5QwTukCvhik8Q6c/uTeaRRpzgKUamW20bZuq
 
 router.post('/login', validate(credentialsSchema), async (req, res) => {
   const { email, password } = req.body;
+  // After 10 wrong passwords for one email, logins for it pause for 15 minutes.
+  await loginLimit.check(req, res);
   const user = await User.findOne({ email });
 
   const passwordOk = await checkPassword(password, user?.passwordHash ?? DUMMY_HASH);
 
   // Same message for both cases, for the same reason.
   if (!user || !passwordOk) {
+    await loginLimit.count(req); // only failed attempts count towards the limit
     throw httpError(401, 'Invalid email or password');
   }
 

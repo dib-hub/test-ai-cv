@@ -1,10 +1,17 @@
 import cookieParser from 'cookie-parser';
 import express from 'express';
+import mongoose from 'mongoose';
 import { ensureDb } from './middleware/ensureDb.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.js';
 import cvRoutes from './routes/cv.js';
 import profileRoutes from './routes/profile.js';
+
+// 1 = connected. No MONGODB_URI and not connected = not configured (locally dev.js connects without one).
+function dbStatus() {
+  if (mongoose.connection.readyState === 1) return 'connected';
+  return process.env.MONGODB_URI ? 'disconnected' : 'not-configured';
+}
 
 const app = express();
 
@@ -20,9 +27,11 @@ app.use(cookieParser());
 
 const api = express.Router();
 
-// Health check: lets us (and Vercel) confirm the API is alive. No database needed.
+// Health check: lets us (and Vercel) confirm the API is alive.
+// It never connects to MongoDB (so it stays fast); it only reports the current state.
+// On Vercel a fresh instance says 'disconnected' until its first real request connects.
 api.get('/health', (req, res) => {
-  res.json({ ok: true });
+  res.json({ ok: true, db: dbStatus() });
 });
 
 // Everything below the health check needs the database.

@@ -16,8 +16,12 @@
       ]
     },
     {
-      "source": "/(login|register|dashboard|profile|account|upload)",
+      "source": "/:page(login|register|dashboard|profile|account|upload|analyze|tailor|versions)/:rest*",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ],
   "functions": {

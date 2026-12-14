@@ -41,10 +41,22 @@ h1,
 h2 {
   line-height: 1.2;
   margin: 0 0 var(--space-3);
+  overflow-wrap: break-word;
 }
 
 a {
   color: var(--color-primary);
+}
+
+/* Visible keyboard focus on every link, button and field.
+   :focus-visible only shows it for keyboard users, not on mouse clicks. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 /* ---------- Layout ---------- */
@@ -125,15 +137,40 @@ a {
 
 .hero__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-3);
 }
 
-/* ---------- Feature cards ---------- */
-.features {
+/* ---------- How it works (4 steps) ---------- */
+.section-title {
+  text-align: center;
+  font-size: 1.5rem;
+}
+
+.steps {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.step h3 {
+  margin: var(--space-2) 0;
+  font-size: 1.125rem;
+}
+
+.step__number {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
 }
 
 .card {
@@ -205,6 +242,7 @@ a {
 .nav__email {
   font-size: 0.875rem;
   color: var(--color-muted);
+  overflow-wrap: anywhere; /* long emails wrap instead of scrolling sideways */
   padding-left: var(--space-3);
   border-left: 1px solid var(--color-border);
 }
@@ -446,6 +484,7 @@ a {
   position: sticky;
   bottom: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) 0;
@@ -455,6 +494,20 @@ a {
 /* Message passed from another page, e.g. after saving an uploaded CV. */
 .page-message {
   margin-bottom: var(--space-4);
+}
+
+/* Page title on the left, an action (e.g. "Preview & download") on the right. */
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.page-heading p {
+  margin: 0;
 }
 
 /* ---------- Upload ---------- */
@@ -553,8 +606,14 @@ a {
 }
 
 /* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .steps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media (max-width: 720px) {
-  .features {
+  .steps {
     grid-template-columns: 1fr;
   }
 
@@ -818,6 +877,7 @@ a {
 
 .dashboard__links {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-4);
 }
 
@@ -853,6 +913,7 @@ a {
 
 .version__toolbar {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
 }
 
@@ -873,7 +934,8 @@ a {
   font-size: 1.5rem;
   font-weight: 700;
   flex: 1;
-  min-width: 12rem;
+  min-width: 0;
+  width: 100%;
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: 8px;
@@ -888,7 +950,7 @@ a {
 }
 
 .score-compare__new {
-  color: var(--color-success);
+  color: #15803d; /* darker green: readable on white */
   font-size: 1.5rem;
 }
 
@@ -999,15 +1061,24 @@ a {
 
 .cv__item-head {
   display: flex;
+  flex-wrap: wrap; /* dates drop below the title on small screens */
   justify-content: space-between;
-  gap: var(--space-3);
+  column-gap: var(--space-3);
 }
 
 .cv__dates,
 .cv__meta {
   font-size: 0.875rem;
   color: #4b5563;
+}
+
+.cv__dates {
   white-space: nowrap;
+}
+
+/* Long links and emails wrap instead of making the page scroll sideways. */
+.cv {
+  overflow-wrap: anywhere;
 }
 
 /* Skills as one comma-separated line: easy for people and for ATS software. */
@@ -1031,10 +1102,48 @@ a {
   border-radius: 3px;
 }
 
-/* ---------- Print ---------- */
+/* ---------- Small phones (≤ 400 px) ---------- */
+@media (max-width: 400px) {
+  .page {
+    padding: var(--space-3);
+  }
+
+  .nav__links {
+    gap: var(--space-2) var(--space-3);
+  }
+
+  /* The email gets its own line instead of squeezing the links. */
+  .nav__email {
+    flex-basis: 100%;
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .card {
+    padding: var(--space-3);
+  }
+
+  .cv {
+    padding: var(--space-3);
+  }
+
+  .hero {
+    padding-top: var(--space-4);
+  }
+}
+
+/* ---------- Print (= "Download PDF") ---------- */
 @media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
   body {
     background: #fff;
+    color: #000;
+    font-size: 10.5pt;
+    line-height: 1.4;
   }
 
   .page {
@@ -1042,9 +1151,11 @@ a {
     padding: 0;
   }
 
+  /* Only the CV prints: hide the navbar, footer and everything around the CV. */
   .nav,
   .footer,
-  .no-print {
+  .no-print,
+  .print-cv > :not(.cv-preview) {
     display: none !important;
   }
 
@@ -1054,10 +1165,49 @@ a {
     border: none;
     box-shadow: none;
     border-radius: 0;
+    color: #000;
+    line-height: 1.4;
   }
 
-  .cv__added {
+  .cv h1 {
+    font-size: 18pt;
+  }
+
+  .cv h2 {
+    font-size: 11pt;
+    margin-top: 0;
+  }
+
+  .cv h3 {
+    font-size: 11pt;
+  }
+
+  .cv__contact,
+  .cv__dates,
+  .cv__meta {
+    font-size: 10pt;
+    color: #333;
+  }
+
+  .cv__section {
+    margin-top: 12pt;
+  }
+
+  .cv__item {
+    margin-bottom: 8pt;
+  }
+
+  /* No highlight colours on paper. */
+  .cv__added,
+  .cv mark {
     background: none;
+    color: inherit;
+  }
+
+  /* Links print as normal text. */
+  .cv a {
+    color: inherit;
+    text-decoration: none;
   }
 
   /* Keep a job or project together; never leave a heading alone at the bottom of a page. */
@@ -1065,11 +1215,8 @@ a {
     break-inside: avoid;
   }
 
-  .cv h2 {
+  .cv h2,
+  .cv h3 {
     break-after: avoid;
-  }
-
-  @page {
-    margin: 15mm;
   }
 }
