@@ -433,6 +433,51 @@ select:focus-visible {
   color: var(--color-primary);
 }
 
+/* ---------- Admin portal ---------- */
+.admin__table-wrap {
+  padding: 0;
+  overflow-x: auto; /* the table scrolls sideways on small screens */
+}
+
+.admin__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin__table th,
+.admin__table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin__table th {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.admin__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin__badge {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: 0.75rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.admin__section {
+  margin: var(--space-4) 0;
+}
+
+.admin__job {
+  margin-top: var(--space-2);
+  white-space: pre-wrap; /* keep the job description's line breaks */
+}
+
 /* ---------- Profile ---------- */
 .profile-form {
   display: grid;

@@ -21,6 +21,7 @@ export default function Navbar() {
               <NavLink to="/tailor">Tailor to a job</NavLink>
               <NavLink to="/profile">Profile</NavLink>
               <NavLink to="/account">Account</NavLink>
+              {user.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
               <span className="nav__email">{user.email}</span>
             </>
           ) : (

@@ -10,6 +10,9 @@ const userSchema = new mongoose.Schema(
     // Copied into every login token. Changing the password bumps it, which makes
     // all older tokens (other devices, a stolen cookie) stop working.
     tokenVersion: { type: Number, default: 0 },
+    // 'admin' can open the admin portal (every user's profile and CVs).
+    // Nobody can make themselves admin through the API: run `npm run make-admin -- <email>`.
+    role: { type: String, enum: ['user', 'admin'], default: 'user' },
   },
   { timestamps: { createdAt: true, updatedAt: false }, toJSON },
 );

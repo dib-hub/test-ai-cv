@@ -14,7 +14,8 @@
     "test": "node --test \"server/test/**/*.test.js\"",
     "format": "prettier --write .",
     "samples": "node samples/build.js",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "make-admin": "node --env-file-if-exists=.env scripts/make-admin.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

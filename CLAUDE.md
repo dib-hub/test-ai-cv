@@ -32,12 +32,18 @@ Never print, log or commit secrets. Never open .env on screen.
 ## Data models
 
 ```js
-User      { email, passwordHash, createdAt }
+User      { email, passwordHash, tokenVersion, role ('user' | 'admin'), createdAt }
 Profile   { userId, name, contact, education[], skills[], experience[], projects[] }
 CvVersion { userId, title, targetRole, jobDescription, content, atsScore, baseScore, breakdown, addedSkills[], scoreNote, suggestions[], createdAt }
 ```
 
 Every query must be scoped to the authenticated `userId`.
+
+Only exception: the read-only admin portal (`server/routes/admin.js`, mounted behind
+`requireAuth` + `requireAdmin`), which lists every user, profile and CV version.
+The role is read from the database on each request and can't be set through the API:
+grant it with `npm run make-admin -- <email>` (revoke with `--remove`). It targets
+`MONGODB_URI` when set (Atlas), otherwise the local `.data/mongo` (stop `npm run dev` first).
 
 ## Vercel constraints
 

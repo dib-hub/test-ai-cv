@@ -3,6 +3,9 @@ import express from 'express';
 import mongoose from 'mongoose';
 import { ensureDb } from './middleware/ensureDb.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { requireAdmin } from './middleware/requireAdmin.js';
+import { requireAuth } from './middleware/requireAuth.js';
+import adminRoutes from './routes/admin.js';
 import authRoutes from './routes/auth.js';
 import cvRoutes from './routes/cv.js';
 import profileRoutes from './routes/profile.js';
@@ -40,6 +43,8 @@ api.use(ensureDb);
 api.use('/auth', authRoutes);
 api.use('/profile', profileRoutes);
 api.use('/cv', cvRoutes);
+// Admins only: the one place that reads other users' data.
+api.use('/admin', requireAuth, requireAdmin, adminRoutes);
 
 // Any other /api/* path is an unknown endpoint.
 api.use((req, res) => {

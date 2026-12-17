@@ -46,7 +46,7 @@ const changePasswordSchema = z.object({
 
 // Only these fields go to the client.
 function publicUser(user) {
-  return { id: user.id, email: user.email };
+  return { id: user.id, email: user.email, role: user.role };
 }
 
 function logIn(res, user) {
